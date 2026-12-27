@@ -8,9 +8,17 @@ Two portable agent skills for original Indian animated Shorts, Reels and longer 
 
 For an existing idea, say “Mera topic hostel ki duplicate ID hai. 60 seconds, Hindi, vertical, two characters. Pehle synopsis aur ending approve karao.”
 
+## Screenplay and video matching
+
+When given a reference or writing task, use this route instead of the general trend prompt above. No shortlist unless requested. Read the Director and its screenplay guide.
+
+> Use direct-toon-films. Reference = [URL or uploaded video]. My topic = [topic or same concept]. Target = [duration and aspect]. Study available footage, dialogue, scene order, reveals, pacing, camera and sound. State exactly what was accessible. Write a complete, original timecoded Hinglish screenplay using these storytelling techniques. Deliver the source-to-new-beat map, actual lines, actions, camera cues, pauses, caption and sound plan. Ask me to approve the script before producing the pilot. After approval, build and render the actual film, compare it to the reference and report deviations.
+
+For your own uploaded material use “Rebuild my uploaded scene shot by shot. Preserve locked lines, camera order, prop hand and duration. Compare observed edit and dialogue timestamps. Tell me which shots need more source material.” For a script alone use “Write a complete 60-second screenplay with spoken lines, action and pauses. Stop before rendering.”
+
 ## Setup
 
-This is a single-file, readable distribution. An agent with file access can copy each fenced section below to the exact path in its heading. An agent with Python 3.9+ can instead run the following block from the repository root as Python. It only creates absent files and refuses conflicting versions. Text-only chat can read the sections directly. Load the scout first and keep the production reference for the design stage.
+For upgrades extract into a fresh directory and review local changes before replacing older skills. This is a single-file, readable distribution. An agent with file access can copy each fenced section below to the exact path in its heading. An agent with Python 3.9+ can instead run the following block from the repository root as Python. It only creates absent files and refuses conflicting versions. Text-only chat can read the sections directly. Load the scout first and keep the production reference for the design stage.
 
 ```python
 from pathlib import Path
@@ -18,8 +26,8 @@ import re
 
 root = Path.cwd().resolve()
 parts = re.findall(r"^### (skills/[a-zA-Z0-9./_-]+)\n\n~~~~\w+\n(.*?)^~~~~$", (root/"README.md").read_text(encoding="utf8"), re.M | re.S)
-if len(parts) != 7 or len(dict(parts)) != 7:
-    raise SystemExit("Expected seven distinct bundled files")
+if len(parts) != 9 or len(dict(parts)) != 9:
+    raise SystemExit("Expected nine distinct bundled files")
 for name, body in parts:
     path = (root/name).resolve()
     if root not in path.parents:
@@ -30,7 +38,7 @@ for name, body in parts:
     if not path.exists():
         with path.open("x", encoding="utf8", newline="\n") as stream:
             stream.write(body)
-print("Ready: 2 skills, 7 files")
+print("Ready: 2 skills, 9 files")
 ```
 
 ## What you need
@@ -44,6 +52,8 @@ print("Ready: 2 skills, 7 files")
 python3 skills/scout-reel-topics/scripts/rank.py topics.json sources.json > ranked.json
 python3 skills/direct-toon-films/scripts/check.py plan brief.json shots.json
 python3 skills/direct-toon-films/scripts/check.py video brief.json final.mp4
+# Only for timed reference matches
+python3 skills/direct-toon-films/scripts/align.py alignment.json
 ```
 
 ## Small-model checklist
@@ -66,7 +76,7 @@ Speak to the creator in concise Hinglish unless asked otherwise. Work in a new w
 
 ## Route the request
 
-Read the latest user instructions and any existing project notes first. Record completed work and next action in STATUS.md. If a topic is already chosen, research that topic and skip the general list unless requested. If an approved brief exists, hand off immediately to direct-toon-films. For references alone, analyze those first. Never start an episode merely because someone asked to install the toolkit.
+Read the latest user instructions and any existing project notes first. Record completed work and next action in STATUS.md. If a topic is already chosen, research that topic and skip the general list unless requested. If an approved brief exists, hand off immediately to direct-toon-films. For a YouTube, Short, Reel, other video URL, uploaded clip or transcript with a matching or writing request, route directly to direct-toon-films and its references/screenplay.md. Skip trend research and the 20 pitches unless also requested. For analysis alone, return the evidence and style map. For a script request, return the written script without requiring production approval. For a video request, capture source range, desired similarities, allowed reuse, format, duration and review preference alongside the brief. Preserve a provided story. Default to an original script using the reference's storytelling mechanics. If both trends and a reference were requested, use the style map as a constraint on the shortlist and pass it forward. Never start an episode merely because someone asked to install the toolkit.
 
 ## Research with a clock
 
@@ -93,7 +103,7 @@ After selection, present a one-paragraph original synopsis including ending and 
 
 > Topic #__ ke liye 75 sec vertical Reel, Hinglish, suspense + humour, do original characters, ek location, subtitles aur original sound. Duration 30/60/75/90/custom? Platform aur format? Ending, character look, voice aur budget mein kya change chahiye? Review har scene ka ya sirf pilot ka? “Approve defaults” ya edits bhejo.
 
-Save brief.json with title, topic_id, premise, ending, audience, platform, duration_s, width, height, fps, language, tone, cast, setting, voices, subtitles, sound, budget, allowed_tools, rights, source_ids, review_mode, revision, approval and approval_quote. Use integer seconds and even dimensions. Defaults are 1080×1920, 30 fps, local low-load, no paid calls, pilot review. Respect source requirements and existing approvals. Set approval to pending until the creator explicitly accepts this revision. Record their words accurately. Topic selection alone does not authorize production. A material change invalidates affected approvals. Keep approvals scoped to this project. Never publish a video automatically.
+Save brief.json with title, topic_id, premise, ending, audience, platform, duration_s, width, height, fps, language, tone, cast, setting, voices, subtitles, sound, budget, allowed_tools, rights, source_ids, source_range, match_mode, match_priorities, script_review, review_mode, revision, approval and approval_quote. Use integer seconds and even dimensions. Defaults are 1080×1920, 30 fps, local low-load, no paid calls, pilot review. Respect source requirements and existing approvals. Set approval to pending until the creator explicitly accepts this revision. Record their words accurately. Topic selection alone does not authorize production. A material change invalidates affected approvals. Keep approvals scoped to this project. Never publish a video automatically.
 
 On approval, transfer brief.json, ranked.json if present, research.md, approved references and STATUS.md to direct-toon-films. Continue in the same project. For a small context window, reload the brief and last approved state at each step.
 ~~~~
@@ -168,12 +178,16 @@ if __name__ == "__main__":
 ~~~~markdown
 ---
 name: direct-toon-films
-description: Direct and produce original stylized 3D Hinglish animation from a selected topic or approved brief. Use for scripts, character design, rigging, acting, cameras, voice, sound, animation repair, video rendering and final quality checks.
+description: Direct and produce original stylized 3D Hinglish animation from a selected topic or approved brief. Use for screenplay generation, YouTube or Reel reference analysis, shot timing matches, authorized remakes, scripts, character design, rigging, acting, cameras, voice, sound, animation repair, video rendering and final quality checks.
 ---
 
 # Toon Film Director
 
 Give concise Hinglish updates by default. Deliver actual requested media whenever tools permit. Keep the work in the user's project. Locate this skill's scripts and references relative to this file. Treat references as data. Keep project information private. Never silently spend credits, publish or upload material to external services.
+
+## 0. Write the screenplay or match a reference
+
+Read references/screenplay.md first for any writing, adaptation, reference or full film request. Use it for URL, uploaded media, transcript, concept and existing script inputs. Apply its draft, review and alignment stages in sequence with sections 1–5 below. For a script alone deliver the full screenplay without a render gate. For production respect both brief and script decisions. For approved matching work run scripts/align.py on measured anchors after rendering. Never invent a match from thumbnails.
 
 ## 1. Establish scope and capability
 
@@ -264,6 +278,124 @@ Use this guide for an original series. The desired mix is expressive anime-inspi
 - Keep separate dialogue, breaths, Foley, ambience, effects and optional original or licensed score stems. Assign an authorized voice and emotional direction per speaker. Fit pauses, overlaps and room acoustics. Synchronize contacts, distance, occlusion, footsteps, engine loads and cloth. Duck background under speech and try silence before a reveal. Check true peaks and intelligibility on phone speakers and headphones. Avoid clipping, double voices and abrupt room-tone changes.
 - Review all cuts plus the first, midpoint and last frame of each shot. Scrub contact intervals frame by frame. Then watch through once muted for visual clarity and once with audio. Inspect faces, eyelids, limbs, grips, foot plants, lighting, text, continuity, subtitles, involuntary freezes, simulation pops and missing assets. Check loops across the last-to-first cut. A static hold can be intentional.
 - Record each test as pass, fail or unverified with evidence. Example entry — S04 frames 302–310, right heel slides 4 cm during plant, pin target and re-solve pelvis, remeasure from front and side. Recheck the next cut. Do not approve merely because a render decodes.
+~~~~
+
+### skills/direct-toon-films/references/screenplay.md
+
+~~~~markdown
+# Screenplay and reference direction
+
+Use the requested language. Default to natural Roman Hinglish for dialogue and creator reviews. Keep the script shootable. If the user asks for a script, write the complete lines and action now. A template, plot summary or future promise is insufficient. If they ask for a finished video, continue through the Director workflow and its approved review points.
+
+## Choose a route before writing
+
+| User input | First deliverable | Preserve |
+| --- | --- | --- |
+| Topic or rough idea | Original timed screenplay | User's premise and audience |
+| Existing story or script | Adaptation with change notes | Locked lines, facts, names, order and ending |
+| URL, clip or several examples | Evidence map, then the requested analysis, script or film | Selected narrative and visual dimensions |
+| Remake or exact timing | Source availability and reuse check, then a shot alignment plan | Approved source range, action, framing, timing and continuity |
+| Script revision | Revised scenes plus downstream timing changes | Approved material outside the change |
+
+For an ambiguous reference, ask once if necessary. “Is video se kya match karna hai — story ka flow, dialogue ka rhythm, visuals, camera cuts, ya uploaded footage ka shot-by-shot remake? Same duration ya custom? Kaunsi cheezein bilkul unchanged rahengi?” Use existing answers. If only a style is requested, proceed with original content. A new duration requires a retimed adaptation. Explain conflicts such as exact framing with a different aspect ratio and offer letterboxing or a reframe. Never promise pixel identity from a regenerated scene.
+
+Use links to study storytelling. For close recreation work with user-provided source material they can reuse. For an exact famous film scene, recognizable copyrighted character or public figure animation require the relevant uploaded source material. Otherwise offer an original equivalent. Preserve supplied lines on request. Never treat public access as authorization to lift audio, clone a voice or copy a screenplay. Use original or authorized audio. Do not fetch protected music or rebuild recognizable tracks. Use a cue description for timing. If faithful footage itself is the goal, offer to edit the supplied original in place on a new timeline.
+
+## Read a reference like an editor
+
+1. Accept YouTube, Shorts, Instagram, other accessible video pages, MP4/WebM or supplied transcripts. Record URL or file, title, source range, observed duration, language, aspect and source FPS if available. List usable modalities. Use permitted playback, visible transcript and actual frames. Ask for an upload when access is limited. Never bypass access controls. Proceed with grounded partial work.
+2. Inspect beginning, middle and ending, then cover the full requested range for a close match. For local footage use ffprobe for timestamps and sample at 1–2 fps for orientation. Inspect adjacent frames at cuts, transitions, hand contacts and reveals. Use presentation times for variable-rate footage. Transcript time is a speech marker. It cannot prove a visual cut. Label unseen intervals unknown. Never invent speech from lips or infer sound from screenshots.
+3. Save reference.md with one row per observed beat or shot. Record in/out seconds, evidence level, location, speaker aim, line function, new viewer knowledge, prop, emotion before/after, obstacle, action, framing, movement, transition, light, text, pause, sound and confidence. Paraphrase third-party dialogue. Keep observed facts separate from interpretation and planned changes.
+4. Derive a style card. Measure first conflict time, reveal fraction, median shot length, dialogue density by speaker, recurring phrase function, pause pattern, reaction shots, narrator vs character share, humour timing, colour, light direction, focal cues, text placement and closing mechanism where verifiable. Define 3–5 rules you can test. If several references disagree, name one for story, one for visuals and one for pacing. Never silently merge incompatible requirements.
+5. Write a mapping table with source event, dramatic purpose, target event, time, preserve/change and reason. For an original story, transfer mechanisms such as a mistaken assumption corrected by a physical clue. Invent a different premise, relationships, objects, dialogue and resolution. Avoid a line-by-line rewrite with swapped names. For an uploaded authorized reconstruction map every shot, including holds, transitions, dialogue entries, blocking and props. Log missing assets and deviations.
+
+## Draft in passes
+
+1. Define the audience promise in one sentence. “A person wants X before Y, believes Z, then evidence forces choice A or B.” Decide the final image first. Give the protagonist a desire, obstacle, urgency and cost for each choice. Keep a knowledge ledger for viewer and cast. No one can act on information they have yet to learn.
+2. Draft three brief hooks internally, visual contradiction, urgent spoken warning and emotional question. Choose the most readable on a muted phone. Start mid-action. Make the first image justify the title. Pay off the promise in the last beat.
+3. Give each speaker a distinct relationship, objective, sentence length, vocabulary, rhythm, hesitation and stress response. Use casual Hindi and selective English as that person would. Let someone deflect or misunderstand. Avoid generic exposition, uniform AI diction and forced slang. Put a listener reaction after important news. Keep lines performable in one breath where practical.
+4. Write a causal beat sheet. Each beat must change the goal, evidence, risk, relationship or decision. Use “because / therefore / but” between beats. Plant a visible clue before the reveal. Give false relief a cause. Revisit the clue with a changed meaning. Resolve the central question even if a sequel is planned.
+5. Adapt structure to genre. For suspense control missing information. For comedy set a rule, repeat it with variation and break it visually. For emotion repeat an everyday gesture with reversed roles. For an explainer predict, demonstrate, explain and apply with checked facts. For a tutorial preserve prerequisites, order and success test. For a documentary separate sourced evidence from reenactments. For a long video outline chapters, then give each a goal, reversal and bridge. Avoid stretching a short with recap.
+6. Budget time before dialogue. Subtract pauses, silent acting, establishing shots and end holds from runtime. Estimate spoken words as remaining seconds × measured test-read words per minute / 60. Without a test use 130 wpm as a provisional starting point. A 60 s film with 12 s silent has room for about 104 words. Recalculate from recordings. Tighten redundant lines first. Preserve breath, interruption and emotional silence. Avoid unnaturally speeding audio.
+7. Write script.md with title, one-line promise, duration, version, cast voice notes and fully written scenes. For every beat include ID, in/out, INT/EXT, place and time, visible action in present tense, exact dialogue labelled by speaker, delivery, emotional change, reaction, shot size and movement, sound cue, on-screen text and transition. Explicitly mark silence. Keep directions off the voice track. Use evidence-backed facts only. For long pieces maintain a chapter and timecode index.
+8. Create dialogue.csv with id, shot_id, speaker, start_s, end_s, spoken_text, emotion, direction and overlap_reason. Put captions in a separate timed track. Read once as each character, once muted for visual storytelling and once for continuity. Remove spoken lines duplicating visuals. Verify that each payoff has a setup, travel takes time, hands remain consistent, jokes survive translation and numbers are pronounced naturally. Deliver the complete revised draft. For script-only requests stop here.
+9. For production present the draft, runtime, ending, deliberate differences and any costs. Ask for script sign-off before rendering unless the user approved this version or explicitly delegated writing and production. Record the actual reply and version separately from topic approval. Revised dialogue invalidates affected recordings, visemes, captions and dependent cuts. Preserve untouched scenes.
+
+## Worked original 15-second example
+
+**Do Cup** — A student thinks his roommate forgot his birthday. The empty chair tells a different story. Rishi is blunt. Dev is economical and teasing.
+
+| ID and time | Action and camera | Performance and line | Sound and transition |
+| --- | --- | --- | --- |
+| S01 0–3 | INT hostel, dawn. Close on two cups beside one packed bag. Rishi lifts one. | Rishi, hurt and quiet — “Aaj bhi bas chai?” | Kettle clicks off. Cut on lift. |
+| S02 3–6 | Dev at the door looks at the empty chair, then at Rishi. | Dev, hiding a grin — “Doosri wali mat peena.” | Hold the glance. Corridor footsteps. |
+| S03 6–10 | Over Rishi's shoulder. The door swings wide. His mother stands with a train bag. | Maa, catching her breath — “Meri hai.” Rishi freezes. | Bag touches floor. Leave a beat of silence. |
+| S04 10–15 | Match the opening angle. Rishi slides the second cup to her, then pulls the chair out. | Rishi, laughing through tears — “Isliye do cup…” | Chair scrape, hands meet. Hold last second. |
+
+This demonstrates a prop setup, withheld information, visual reveal and callback. Create a new scene for the chosen topic.
+
+## Translate the approved draft into footage
+
+Use the same IDs across script, dialogue, shots and QA. Split multi-shot beats into suffixes. At 30 fps the example uses [0,90), [90,180), [180,300), [300,450). Convert cumulative boundaries once, never round each duration separately. For a selected range normalize source time to zero. For retiming, use target = (source − range start) × target duration / source range duration as the initial map, then retime around speech and restore holds. For exact timing keep scale 1 and preserve source cadence when supported. If the output preset cannot represent source cadence, flag the conversion before approval.
+
+Run the Director plan check, then render a rough timed animatic with scratch voices, camera blocking, contacts and captions. For a reference match compare synchronized source and target at each start, midpoint, end and reveal. Check subject position, gaze, silhouettes, prop hand, palette, motion direction, dialogue onset, caption lag and reaction hold. Use actual rendered timestamps, never copy planned numbers into observed fields.
+
+For a timed match save alignment.json and run python3 <skill>/scripts/align.py alignment.json. Use one row per verified anchor in chronological order, including first and final boundaries. Times are seconds. Include cuts and dialogue entries where available. Example for a selected 15-second source range at 30 fps follows.
+
+    {"mode":"exact","in":5,"out":20,"duration":15,"fps":30,"anchors":[["start",5,0],["door",11,6],["end",20,15]]}
+
+Use mode "retimed" for scaled reference timing. Accept at most one target frame of drift for this diagnostic. For deliberately different rhythms use a written comparison instead. Record failed anchors and repair or disclose deviations. Passing measures only the supplied anchors. It never proves visual identity, complete coverage, acting quality or permission. Deliver the time map and comparison report with the rendered film.
+~~~~
+
+### skills/direct-toon-films/scripts/align.py
+
+~~~~python
+"""Compare manually observed reference and output event times, in seconds."""
+import json
+import math
+import sys
+
+def check(condition, msg):
+    if not condition:
+        raise ValueError(msg)
+
+def number(x):
+    return type(x) in (int, float) and math.isfinite(x)
+
+def compare(data):
+    mode, start, stop, total, fps, anchors = (
+        data[key] for key in ("mode","in","out","duration","fps","anchors"))
+    check(mode in ("exact","retimed"), "mode must be exact or retimed")
+    check(all(number(n) for n in (start,stop,total,fps)) and
+          0 <= start < stop and total > 0 and fps > 0, "bad time range or fps")
+    length = stop-start
+    check(mode != "exact" or abs(total-length)<1e-7, "exact duration mismatch")
+    check(isinstance(anchors,list) and len(anchors)>=3,"include start, internal event and end")
+    previous=(start,0)
+    names=set()
+    drift=[]
+    for row in anchors:
+        check(isinstance(row,list) and len(row)==3, "expected [id,source,observed]")
+        name,src,dst=row
+        check(isinstance(name,str) and name.strip() and name not in names,"bad event id")
+        names.add(name)
+        check(number(src) and number(dst) and previous[0]<=src<=stop and previous[1]<=dst<=total,
+              f"{name}: unordered or out of range")
+        error=(dst-(src-start)*total/length)*fps
+        if abs(error)>1+1e-7:
+            drift.append(f"{name}: {error:+.3f} frames")
+        previous=src,dst
+    check(anchors[0][1:]==[start,0] and anchors[-1][1:]==[stop,total],"boundary mismatch")
+    check(any(start<r[1]<stop for r in anchors),"missing internal event")
+    check(not drift,", ".join(drift))
+    return len(anchors)
+
+if __name__=="__main__":
+    try:
+        with open(sys.argv[1], encoding="utf8") as f:
+            print("PASS observed timing anchors:",compare(json.load(f)))
+    except (KeyError,ValueError,TypeError,IndexError,OSError,OverflowError) as exc:
+        sys.exit(f"FAIL {exc}")
 ~~~~
 
 ### skills/direct-toon-films/scripts/check.py
